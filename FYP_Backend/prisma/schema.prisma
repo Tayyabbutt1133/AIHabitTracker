@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int             @id @default(autoincrement())
+  name              String
+  email             String          @unique
+  password          String
+  totalhabits       Int             @default(0)
+  pendingcount      Int             @default(0)
+  completedcount    Int             @default(0)
+  skippedcount      Int             @default(0)
+  habits            Habit[]
+  rewards           Reward[]
+  aioverallfeedback AIFeedback[]
+  notifications     Notifications[]
+  createdAt         DateTime        @default(now())
+}
+
+model Habit {
+  id           Int        @id @default(autoincrement())
+  habitName    String
+  description  String?
+  frequency    String
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id])
+  askAI        String
+  aiSuggestion String?
+  status       String     @default("pending")
+  progress     Int        @default(50)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  reminders    Reminder[]
+}
+
+model AIFeedback {
+  id                          Int      @id @default(autoincrement())
+  userId                      Int
+  user                        User     @relation(fields: [userId], references: [id])
+  message                     String
+  completedCountAtGeneration  Int      @default(0)
+  pendingCountAtGeneration    Int      @default(0)
+  skippedCountAtGeneration    Int      @default(0)
+  overallProgressAtGeneration Int      @default(0)
+  type                        String   @default("progress")
+  generatedAt                 DateTime @default(now())
+}
+
+model Reminder {
+  id        Int      @id @default(autoincrement())
+  habitId   Int
+  habit     Habit    @relation(fields: [habitId], references: [id])
+  remindAt  DateTime
+  message   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Reward {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  level       Int      @default(0)
+  description String
+  badgeName   String
+  points      Int      @default(0)
+  earnedAt    DateTime @default(now())
+}
+
+model Notifications {
+  id                         Int      @id @default(autoincrement())
+  userId                     Int
+  user                       User     @relation(fields: [userId], references: [id])
+  notificationtriggername    String
+  notificationtriggermessage String
+  notifyAt                   DateTime @default(now())
+}
